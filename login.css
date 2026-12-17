@@ -1,0 +1,343 @@
+
+
+:root {
+    --bg-dark: #070913;
+    --bg-card: rgba(15, 23, 42, 0.45);
+    --border-card: rgba(255, 255, 255, 0.08);
+    --text-primary: #F8FAFC;
+    --text-muted: #94A3B8;
+    
+    --primary: #6366F1;
+    --primary-glow: rgba(99, 102, 241, 0.35);
+    --primary-hover: #4F46E5;
+    
+    --accent-customer: #10B981;
+    --accent-customer-glow: rgba(16, 185, 129, 0.15);
+    --accent-ngo: #EC4899;
+    --accent-ngo-glow: rgba(236, 72, 153, 0.15);
+    --accent-developer: #3B82F6;
+    --accent-developer-glow: rgba(59, 130, 246, 0.15);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+/* Background Animated Canvas */
+#loginParticles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Radial Gradient Overlay for visual depth */
+body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 70%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* Main login container wrapper */
+.login-wrapper {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 460px;
+    padding: 20px;
+    animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Glassmorphism Login Card */
+.login-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-card);
+    border-radius: 24px;
+    padding: 40px 35px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3),
+                0 0 40px rgba(99, 102, 241, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.login-card:hover {
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35),
+                0 0 50px rgba(99, 102, 241, 0.1);
+}
+
+/* Brand Header */
+.login-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.brand-icon {
+    font-size: 32px;
+    filter: drop-shadow(0 0 8px var(--primary-glow));
+}
+
+.brand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #FFF 30%, var(--primary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+}
+
+.brand-tagline {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+/* Portal Selector (Segmented Toggle / Checkbox style) */
+.portal-selector-container {
+    display: flex;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 14px;
+    padding: 4px;
+    position: relative;
+    margin-bottom: 25px;
+    gap: 2px;
+}
+
+/* Sliding Pill background */
+.sliding-pill {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(33.333% - 4px);
+    background: var(--primary);
+    border-radius: 10px;
+    transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.35s ease, box-shadow 0.35s ease;
+    z-index: 1;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.portal-option {
+    flex: 1;
+    text-align: center;
+    padding: 10px 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+    transition: color 0.3s ease;
+    user-select: none;
+}
+
+.portal-option input[type="radio"] {
+    display: none;
+}
+
+.portal-option.active {
+    color: #FFF !important;
+}
+
+/* Form Styles */
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.input-group label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+}
+
+.input-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.field-icon {
+    position: absolute;
+    left: 14px;
+    font-size: 16px;
+    color: var(--text-muted);
+    transition: color 0.3s ease;
+}
+
+.input-field input {
+    width: 100%;
+    padding: 13px 14px 13px 44px;
+    background: rgba(15, 23, 42, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    color: #FFF;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+}
+
+.input-field input:focus {
+    background: rgba(15, 23, 42, 0.6);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.input-field input:focus + .field-icon {
+    color: var(--primary);
+}
+
+/* Submit Button */
+.submit-btn {
+    margin-top: 10px;
+    background: var(--primary);
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    color: #FFF;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.25);
+}
+
+.submit-btn:hover {
+    background-color: var(--primary-hover);
+    box-shadow: 0 6px 25px rgba(99, 102, 241, 0.35);
+    transform: translateY(-1px);
+}
+
+.submit-btn:active {
+    transform: translateY(1px);
+}
+
+.submit-btn .arrow {
+    transition: transform 0.3s ease;
+}
+
+.submit-btn:hover .arrow {
+    transform: translateX(4px);
+}
+
+/* Autofill demo help section */
+.demo-login-help {
+    margin-top: 25px;
+    text-align: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding-top: 20px;
+}
+
+.quick-fill-btn {
+    background: transparent;
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+    color: var(--text-muted);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.quick-fill-btn:hover {
+    border-color: var(--primary);
+    color: var(--text-primary);
+    background: rgba(99, 102, 241, 0.05);
+}
+
+/* Theme variations driven by role choice */
+body.theme-customer {
+    --primary: var(--accent-customer);
+    --primary-glow: var(--accent-customer-glow);
+    --primary-hover: #059669;
+}
+body.theme-customer .sliding-pill {
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+body.theme-ngo {
+    --primary: var(--accent-ngo);
+    --primary-glow: var(--accent-ngo-glow);
+    --primary-hover: #DB2777;
+}
+body.theme-ngo .sliding-pill {
+    box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+}
+
+body.theme-developer {
+    --primary: var(--accent-developer);
+    --primary-glow: var(--accent-developer-glow);
+    --primary-hover: #2563EB;
+}
+body.theme-developer .sliding-pill {
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+/* Keyframes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 480px) {
+    .login-card {
+        padding: 30px 20px;
+    }
+    .brand-name {
+        font-size: 28px;
+    }
+    .portal-option span {
+        font-size: 11px;
+    }
+}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PawSafe — Premium Multi-Portal Access</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <!-- Canvas for background animations -->
+    <canvas id="loginParticles"></canvas>
+    
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="login-brand">
+                <span class="brand-icon">🐾</span>
+                <span class="brand-name">PawSafe</span>
+            </div>
+            <p class="brand-tagline">Animal Rescue & Care Unified Platform</p>
+            
+            <!-- Custom segmented control styled as a sliding radio button toggle -->
+            <div class="portal-selector-container">
+                <div class="sliding-pill" id="slidingPill"></div>
+                <label class="portal-option active" id="option-customer">
+                    <input type="radio" name="portalRole" value="customer" checked>
+                    <span>👤 Customer</span>
+                </label>
+                <label class="portal-option" id="option-ngo">
+                    <input type="radio" name="portalRole" value="ngo">
+                    <span>🏥 NGO Staff</span>
+                </label>
+                <label class="portal-option" id="option-developer">
+                    <input type="radio" name="portalRole" value="developer">
+                    <span>⚡ Developer</span>
+                </label>
+            </div>
+            
+            <form id="loginForm" class="login-form">
+                <div class="input-group">
+                    <label for="loginEmail">Email / Username</label>
+                    <div class="input-field">
+                        <span class="field-icon">✉️</span>
+                        <input type="text" id="loginEmail" value="user@pawsafe.com" required placeholder="name@pawsafe.com">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="input-field">
+                        <span class="field-icon">🔒</span>
+                        <input type="password" id="loginPassword" value="password123" required placeholder="••••••••">
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn">
+                    <span>Enter Portal</span>
+                    <span class="arrow">➔</span>
+                </button>
+            </form>
+            
+            <div class="demo-login-help">
+                <button type="button" id="quickFillBtn" class="quick-fill-btn">⚡ Autofill Demo Credentials</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="login.js"></script>
+</body>
+</html>

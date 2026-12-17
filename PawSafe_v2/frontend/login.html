@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PawSafe — Login | Animal Rescue Care Platform</title>
+    <meta name="description" content="Login to PawSafe Animal Rescue Care Platform. Choose your role: Public User, NGO/Rescue Team, or Operator.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/login.css">
+</head>
+<body>
+
+<!-- Animated Background -->
+<div class="login-bg">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="paw-float" id="pawFloats"></div>
+</div>
+
+<!-- Header -->
+<header class="login-header">
+    <div class="brand">
+        <div class="brand-icon">🐾</div>
+        <div class="brand-text">
+            <span class="brand-name">PawSafe</span>
+            <span class="brand-tagline">Animal Rescue Care Platform</span>
+        </div>
+    </div>
+    <div class="header-badge">
+        <span class="live-dot"></span>
+        Live System
+    </div>
+</header>
+
+<!-- Hero Text -->
+<div class="login-hero">
+    <h1 class="hero-title">Choose Your Portal</h1>
+    <p class="hero-sub">Every life matters. Select your role to access the right tools and make a difference.</p>
+</div>
+
+<!-- Role Cards -->
+<main class="portals-wrapper">
+
+    <!-- USER PORTAL -->
+    <div class="portal-card portal-user" id="portal-user">
+        <div class="portal-glow"></div>
+        <div class="portal-top">
+            <div class="portal-icon-wrap user-icon">
+                <span class="portal-icon">👤</span>
+            </div>
+            <div class="portal-badge user-badge">Public</div>
+        </div>
+        <h2 class="portal-title">User</h2>
+        <p class="portal-desc">Report stray animals, track rescue cases, and apply for pet adoption.</p>
+        <ul class="portal-features">
+            <li><span class="feat-dot blue"></span>Report Stray / Injured Animals</li>
+            <li><span class="feat-dot blue"></span>Track Rescue Status</li>
+            <li><span class="feat-dot blue"></span>Apply for Adoption</li>
+            <li><span class="feat-dot blue"></span>View Available Animals</li>
+            <li><span class="feat-dot blue"></span>SOS Emergency Alert</li>
+        </ul>
+        <div class="login-form-wrap" id="form-user">
+            <div class="form-group">
+                <label for="user-email">Email Address</label>
+                <div class="input-wrap">
+                    <span class="input-icon">✉️</span>
+                    <input type="email" id="user-email" placeholder="you@example.com" autocomplete="email">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="user-pass">Password</label>
+                <div class="input-wrap">
+                    <span class="input-icon">🔒</span>
+                    <input type="password" id="user-pass" placeholder="Enter password">
+                    <button class="toggle-eye" onclick="togglePass('user-pass',this)" type="button">👁️</button>
+                </div>
+            </div>
+            <div class="form-options">
+                <label class="remember-check">
+                    <input type="checkbox" id="user-remember"> Remember me
+                </label>
+                <a href="#" class="forgot-link">Forgot password?</a>
+            </div>
+            <button class="login-btn user-btn" onclick="handleLogin('user')" id="user-login-btn">
+                <span class="btn-text">Login as User</span>
+                <span class="btn-arrow">→</span>
+            </button>
+            <div class="divider"><span>or</span></div>
+            <button class="register-btn user-reg-btn" onclick="goRegister('user')">
+                Create Account
+            </button>
+        </div>
+        <div class="portal-footer">
+            <span class="demo-creds" onclick="fillDemo('user')">Use Demo Credentials</span>
+        </div>
+    </div>
+
+    <!-- NGO / RESCUE TEAM PORTAL -->
+    <div class="portal-card portal-ngo featured" id="portal-ngo">
+        <div class="portal-glow ngo-glow"></div>
+        <div class="featured-tag">⭐ Rescue Hub</div>
+        <div class="portal-top">
+            <div class="portal-icon-wrap ngo-icon">
+                <span class="portal-icon">🏥</span>
+            </div>
+            <div class="portal-badge ngo-badge">NGO / Team</div>
+        </div>
+        <h2 class="portal-title">NGO / Rescue Team</h2>
+        <p class="portal-desc">Manage rescue operations, coordinate field teams, and update animal medical records.</p>
+        <ul class="portal-features">
+            <li><span class="feat-dot green"></span>Manage Rescue Operations</li>
+            <li><span class="feat-dot green"></span>Update Animal Records</li>
+            <li><span class="feat-dot green"></span>Medical Log Management</li>
+            <li><span class="feat-dot green"></span>Coordinate Volunteers</li>
+            <li><span class="feat-dot green"></span>Process Adoptions</li>
+        </ul>
+        <div class="login-form-wrap" id="form-ngo">
+            <div class="form-group">
+                <label for="ngo-org">Organization / Team ID</label>
+                <div class="input-wrap">
+                    <span class="input-icon">🏢</span>
+                    <input type="text" id="ngo-org" placeholder="Your NGO / Team name" autocomplete="organization">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="ngo-email">Official Email</label>
+                <div class="input-wrap">
+                    <span class="input-icon">✉️</span>
+                    <input type="email" id="ngo-email" placeholder="team@ngo-name.org" autocomplete="email">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="ngo-pass">Password</label>
+                <div class="input-wrap">
+                    <span class="input-icon">🔒</span>
+                    <input type="password" id="ngo-pass" placeholder="Enter password">
+                    <button class="toggle-eye" onclick="togglePass('ngo-pass',this)" type="button">👁️</button>
+                </div>
+            </div>
+            <button class="login-btn ngo-btn" onclick="handleLogin('ngo')" id="ngo-login-btn">
+                <span class="btn-text">Access Rescue Hub</span>
+                <span class="btn-arrow">→</span>
+            </button>
+            <div class="divider"><span>or</span></div>
+            <button class="register-btn ngo-reg-btn" onclick="goRegister('ngo')">
+                Register Your NGO / Team
+            </button>
+        </div>
+        <div class="portal-footer">
+            <span class="demo-creds" onclick="fillDemo('ngo')">Use Demo Credentials</span>
+        </div>
+    </div>
+
+    <!-- OPERATOR PORTAL -->
+    <div class="portal-card portal-operator" id="portal-operator">
+        <div class="portal-glow op-glow"></div>
+        <div class="portal-top">
+            <div class="portal-icon-wrap op-icon">
+                <span class="portal-icon">🛠️</span>
+            </div>
+            <div class="portal-badge op-badge">Admin</div>
+        </div>
+        <h2 class="portal-title">Operator</h2>
+        <p class="portal-desc">Full system control — manage users, NGOs, analytics, reports and platform settings.</p>
+        <ul class="portal-features">
+            <li><span class="feat-dot orange"></span>Full System Access</li>
+            <li><span class="feat-dot orange"></span>User & NGO Management</li>
+            <li><span class="feat-dot orange"></span>Reports & Analytics</li>
+            <li><span class="feat-dot orange"></span>Platform Configuration</li>
+            <li><span class="feat-dot orange"></span>Audit Logs & Monitoring</li>
+        </ul>
+        <div class="login-form-wrap" id="form-operator">
+            <div class="form-group">
+                <label for="op-id">Operator ID</label>
+                <div class="input-wrap">
+                    <span class="input-icon">🆔</span>
+                    <input type="text" id="op-id" placeholder="OP-XXXXX" autocomplete="username">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="op-pass">Master Password</label>
+                <div class="input-wrap">
+                    <span class="input-icon">🔐</span>
+                    <input type="password" id="op-pass" placeholder="Enter master password">
+                    <button class="toggle-eye" onclick="togglePass('op-pass',this)" type="button">👁️</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="op-2fa">2FA Code (if enabled)</label>
+                <div class="input-wrap">
+                    <span class="input-icon">🛡️</span>
+                    <input type="text" id="op-2fa" placeholder="6-digit code" maxlength="6" pattern="[0-9]{6}">
+                </div>
+            </div>
+            <button class="login-btn op-btn" onclick="handleLogin('operator')" id="op-login-btn">
+                <span class="btn-text">Access Control Panel</span>
+                <span class="btn-arrow">→</span>
+            </button>
+        </div>
+        <div class="portal-footer">
+            <span class="demo-creds" onclick="fillDemo('operator')">Use Demo Credentials</span>
+        </div>
+    </div>
+
+</main>
+
+<!-- Stats Bar -->
+<div class="stats-bar">
+    <div class="stat-pill">
+        <span class="stat-emoji">🐾</span>
+        <span><strong id="stat-animals">1,284</strong> Animals Rescued</span>
+    </div>
+    <div class="stat-pill">
+        <span class="stat-emoji">🚑</span>
+        <span><strong id="stat-rescues">342</strong> Active Rescues</span>
+    </div>
+    <div class="stat-pill">
+        <span class="stat-emoji">❤️</span>
+        <span><strong id="stat-adopted">896</strong> Adoptions</span>
+    </div>
+    <div class="stat-pill">
+        <span class="stat-emoji">🙋</span>
+        <span><strong id="stat-vols">128</strong> Volunteers</span>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="login-toast" id="loginToast"></div>
+
+<!-- Register Modal -->
+<div class="modal-overlay" id="regOverlay" onclick="closeRegModal()"></div>
+<div class="reg-modal" id="regModal">
+    <button class="modal-close-btn" onclick="closeRegModal()">✕</button>
+    <div class="reg-modal-icon" id="regModalIcon">🐾</div>
+    <h3 id="regModalTitle">Create Account</h3>
+    <p id="regModalDesc">Join PawSafe and start making a difference.</p>
+    <form class="reg-form" id="regForm" onsubmit="submitReg(event)">
+        <div class="form-group">
+            <label>Full Name</label>
+            <div class="input-wrap">
+                <span class="input-icon">👤</span>
+                <input type="text" id="reg-name" placeholder="Your full name" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            <div class="input-wrap">
+                <span class="input-icon">✉️</span>
+                <input type="email" id="reg-email" placeholder="your@email.com" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Phone</label>
+            <div class="input-wrap">
+                <span class="input-icon">📞</span>
+                <input type="tel" id="reg-phone" placeholder="+91 XXXXX XXXXX">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <div class="input-wrap">
+                <span class="input-icon">🔒</span>
+                <input type="password" id="reg-pass" placeholder="Create a password" required minlength="8">
+            </div>
+        </div>
+        <button type="submit" class="login-btn reg-submit-btn" id="regSubmitBtn">Register Now</button>
+    </form>
+</div>
+
+<script src="../assets/js/login.js"></script>
+</body>
+</html>

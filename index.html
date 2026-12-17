@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQCare — Animal Rescue & Multi-Portal Platform</title>
+    <script>
+        // Check authentication state early to prevent layout flashes
+        if (!sessionStorage.getItem('currentRole')) {
+            window.location.replace('login.html');
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Leaflet.js CSS & JS for Interactive Map & Live GPS Tracking -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Animated background particles -->
+<div class="bg-particles" id="bgParticles"></div>
+
+
+<!-- ========================================== -->
+<!-- MAIN APPLICATION LAYOUT (AFTER LOGIN)      -->
+<!-- ========================================== -->
+<div class="app-layout" id="appLayout">
+
+    <!-- Sidebar Nav -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">🐾</div>
+            <span class="logo-text">ResQCare</span>
+        </div>
+
+        <!-- Role Indicator Pill in Sidebar -->
+        <div class="sidebar-role-indicator" id="sidebarRolePill">
+            <span class="role-dot"></span>
+            <span id="sidebarRoleLabel">Customer</span>
+        </div>
+
+        <ul class="nav-links" id="navLinks">
+            <!-- Dynamic Navigation Links Populated by JS Based on Logged In Role -->
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="sos-btn" id="sosTrigger">
+                <span>🚨</span> SOS Emergency
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menuToggle">☰</button>
+                <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="realtime-badge"><span class="pulse-dot"></span> System Live</div>
+                
+                <!-- Role Switcher & User Profile Dropdown -->
+                <div class="user-profile-widget">
+                    <div class="active-role-badge" id="topbarRoleBadge">
+                        <span id="roleBadgeIcon">👤</span>
+                        <span id="roleBadgeText">Customer</span>
+                    </div>
+                    <div class="avatar" id="userAvatar">🧑‍⚕️</div>
+                    <button class="btn-switch-portal" onclick="showPortalSwitchModal()" title="Switch Portal or Logout">
+                        🔄 Switch Portal
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ========================================== -->
+        <!-- NGO / SHELTER DASHBOARD SECTION            -->
+        <!-- ========================================== -->
+        <section class="section active" id="section-dashboard">
+            <div class="stats-grid">
+                <div class="stat-card" style="--accent:#FF6B6B">
+                    <div class="stat-icon">🐾</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-total">0</span>
+                        <span class="stat-label">Total Animals</span>
+                    </div>
+                    <div class="stat-trend up">↑ 12%</div>
+                </div>
+                <div class="stat-card" style="--accent:#4ECDC4">
+                    <div class="stat-icon">🚑</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-rescued">0</span>
+                        <span class="stat-label">Rescued This Month</span>
+                    </div>
+                    <div class="stat-trend up">↑ 8%</div>
+                </div>
+                <div class="stat-card" style="--accent:#FFD93D">
+                    <div class="stat-icon">❤️</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-adopted">0</span>
+                        <span class="stat-label">Adopted</span>
+                    </div>
+                    <div class="stat-trend up">↑ 23%</div>
+                </div>
+                <div class="stat-card" style="--accent:#A29BFE">
+                    <div class="stat-icon">💊</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-medical">0</span>
+                        <span class="stat-label">Under Treatment</span>
+                    </div>
+                    <div class="stat-trend down">↓ 5%</div>
+                </div>
+            </div>
+
+            <!-- Recent Activity + Quick Add -->
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>🕐 Live Shelter Activity</h2>
+                        <span class="badge green">Live Stream</span>
+                    </div>
+                    <div class="activity-feed" id="activityFeed">
+                        <div class="activity-item">
+                            <div class="activity-icon">🐕</div>
+                            <div class="activity-text">
+                                <strong>Max</strong> — Golden Retriever admitted
+                                <span class="activity-time">2 min ago</span>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon">💊</div>
+                            <div class="activity-text">
+                                <strong>Luna</strong> — Vaccination completed
+                                <span class="activity-time">15 min ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>⚡ Quick Add Animal</h2>
+                    </div>
+                    <form class="quick-form" id="quickAddForm">
+                        <div class="form-row">
+                            <input type="text" placeholder="Animal Name *" id="qName" required>
+                            <select id="qSpecies">
+                                <option value="">Species</option>
+                                <option>Dog</option><option>Cat</option><option>Bird</option>
+                                <option>Rabbit</option><option>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <input type="text" placeholder="Breed" id="qBreed">
+                            <select id="qStatus">
+                                <option value="">Status</option>
+                                <option>Rescued</option><option>Under Treatment</option>
+                                <option>Available for Adoption</option><option>Adopted</option>
+                            </select>
+                        </div>
+                        <input type="text" placeholder="Location Found" id="qLocation">
+                        <textarea placeholder="Description / Medical Notes" id="qDesc" rows="3"></textarea>
+                        <button type="submit" class="btn btn-primary">+ Add Animal</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ===== NGO: Customer Rescue Reports Panel ===== -->
+            <div class="card mt-20" id="customerReportsCard">
+                <div class="card-header">
+                    <h2>📡 Customer Rescue Reports &amp; Live Locations</h2>
+                    <div style="display:flex;gap:10px;align-items:center;">
+                        <span class="badge green" id="reportLiveBadge"><span class="pulse-dot"></span> Live Incoming</span>
+                        <button class="btn btn-ghost btn-sm" onclick="refreshCustomerReports()">🔄 Refresh</button>
+                    </div>
+                </div>
+                <div id="ngoCustomerReportsList">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Animals Status Overview -->
+            <div class="card mt-20">
+                <div class="card-header">
+                    <h2>📊 Shelter Status Distribution</h2>
+                </div>
+                <div class="status-bars" id="statusBars">
+                    <div class="status-bar-item">
+                        <span>Rescued</span>
+                        <div class="bar-wrap"><div class="bar" style="width:65%; background:#4ECDC4"></div></div>
+                        <span class="bar-val" id="bar-rescued">0</span>
+                    </div>
+                    <div class="status-bar-item">
+                        <span>Under Treatment</span>
+                        <div class="bar-wrap"><div class="bar" style="width:30%; background:#FFD93D"></div></div>
+                        <span class="bar-val" id="bar-treatment">0</span>
+                    </div>
+                    <div class="status-bar-item">
+                        <span>For Adoption</span>
+                        <div class="bar-wrap"><div class="bar" style="width:45%; background:#A29BFE"></div></div>
+                        <span class="bar-val" id="bar-adoption">0</span>
+                    </div>
+                    <div class="status-bar-item">
+                        <span>Adopted</span>
+                        <div class="bar-wrap"><div class="bar" style="width:80%; background:#FF6B6B"></div></div>
+                        <span class="bar-val" id="bar-adopted">0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- CUSTOMER / CITIZEN PORTAL SECTION          -->
+        <!-- ========================================== -->
+        <section class="section" id="section-customer-portal">
+            <!-- Customer Hero Banner -->
+            <div class="customer-hero">
+                <div class="hero-content">
+                    <span class="hero-badge">🐾 PawSafe Community Care</span>
+                    <h1>Save Lives & Find Your Perfect Companion</h1>
+                    <p>Report stray animals needing emergency care or give a rescue pet a loving forever home.</p>
+                    <div class="hero-actions">
+                        <button class="btn btn-danger btn-lg" onclick="openSOSModal()">
+                            🚨 Report Stray Animal (SOS)
+                        </button>
+                        <button class="btn btn-outline btn-lg" onclick="scrollToAdoptions()">
+                            ❤️ Browse Adoption Pets
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Adoption Showcase -->
+            <div class="customer-section-title">
+                <h2>🐶 Available Pets For Adoption</h2>
+                <p>These rescued animals are healthy, vaccinated, and waiting for a loving family.</p>
+            </div>
+
+            <div class="customer-filter-bar">
+                <input type="text" placeholder="🔍 Search by name or breed..." id="customerSearchInput" oninput="filterCustomerPets()">
+                <div class="chip-filters">
+                    <button class="chip-btn active" onclick="filterSpeciesChip('All', this)">All Pets</button>
+                    <button class="chip-btn" onclick="filterSpeciesChip('Dog', this)">🐕 Dogs</button>
+                    <button class="chip-btn" onclick="filterSpeciesChip('Cat', this)">🐈 Cats</button>
+                    <button class="chip-btn" onclick="filterSpeciesChip('Bird', this)">🦜 Birds</button>
+                </div>
+            </div>
+
+            <div class="customer-adoption-grid" id="customerAdoptionGrid">
+                <!-- Dynamically populated by JS -->
+            </div>
+
+            <!-- Customer SOS Tracking Table -->
+            <div class="card mt-30">
+                <div class="card-header">
+                    <h2>🚑 My Reported Rescues & Status</h2>
+                    <button class="btn btn-danger btn-sm" onclick="openSOSModal()">+ New Report</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Report ID</th>
+                                <th>Location</th>
+                                <th>Animal Type</th>
+                                <th>Urgency</th>
+                                <th>Status</th>
+                                <th>Assigned Team</th>
+                                <th>Date</th>
+                                <th>📡 Live GPS Sharing</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customerRescueBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- DEVELOPER PORTAL SECTION                   -->
+        <!-- ========================================== -->
+        <section class="section" id="section-developer-portal">
+            <div class="dev-banner">
+                <div class="dev-banner-info">
+                    <span class="dev-badge">⚡ Developer & Operations Console</span>
+                    <h2>PawSafe API & Infrastructure Dashboard</h2>
+                    <p>Real-time backend diagnostics, database queries, and REST API testing sandbox.</p>
+                </div>
+                <button class="btn btn-primary" onclick="runSystemPing()">⚡ Run System Diagnostic</button>
+            </div>
+
+            <!-- Developer System Metrics Bar -->
+            <div class="dev-metrics-grid">
+                <div class="dev-metric-card">
+                    <div class="metric-head">
+                        <span class="metric-title">API Gateway</span>
+                        <span class="status-indicator online"></span>
+                    </div>
+                    <div class="metric-value" id="devApiStatus">200 OK</div>
+                    <div class="metric-sub" id="devPingTime">Ping: 34ms</div>
+                </div>
+
+                <div class="dev-metric-card">
+                    <div class="metric-head">
+                        <span class="metric-title">Database Status</span>
+                        <span class="status-indicator online"></span>
+                    </div>
+                    <div class="metric-value">MySQL Active</div>
+                    <div class="metric-sub">db: pawsafe_db</div>
+                </div>
+
+                <div class="dev-metric-card">
+                    <div class="metric-head">
+                        <span class="metric-title">Backend Server</span>
+                        <span class="status-indicator online"></span>
+                    </div>
+                    <div class="metric-value">Spring Boot</div>
+                    <div class="metric-sub">Port: 8081</div>
+                </div>
+
+                <div class="dev-metric-card">
+                    <div class="metric-head">
+                        <span class="metric-title">Active Role Privileges</span>
+                        <span class="status-indicator online"></span>
+                    </div>
+                    <div class="metric-value">ROLE_DEVELOPER</div>
+                    <div class="metric-sub">Full Admin Scope</div>
+                </div>
+            </div>
+
+            <!-- Interactive REST API Endpoint Inspector Sandbox -->
+            <div class="card mt-20">
+                <div class="card-header">
+                    <h2>🛠️ REST API Sandbox & Endpoint Inspector</h2>
+                    <span class="badge blue">Swagger / HTTP Sandbox</span>
+                </div>
+                <div class="dev-sandbox-controls">
+                    <div class="api-request-bar">
+                        <select class="http-method-select" id="apiMethod">
+                            <option value="GET">GET</option>
+                            <option value="POST">POST</option>
+                            <option value="PUT">PUT</option>
+                            <option value="DELETE">DELETE</option>
+                        </select>
+                        <select class="endpoint-select" id="apiEndpoint">
+                            <option value="/api/animals">/api/animals (Animal Directory)</option>
+                            <option value="/api/rescues">/api/rescues (Rescue Operations)</option>
+                            <option value="/api/medical">/api/medical (Medical Records)</option>
+                            <option value="/api/adoptions">/api/adoptions (Adoption Requests)</option>
+                            <option value="/api/volunteers">/api/volunteers (Volunteers List)</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="testEndpoint()">⚡ Send Request</button>
+                    </div>
+                </div>
+
+                <div class="dev-response-container">
+                    <div class="response-header">
+                        <span>Response JSON Payload:</span>
+                        <span class="response-status" id="responseStatusBadge">STATUS: 200 OK</span>
+                    </div>
+                    <pre class="code-block" id="apiResponseCode">/* Click "Send Request" to test API response payload */</pre>
+                </div>
+            </div>
+
+            <!-- Live Debug & Log Stream -->
+            <div class="card mt-20">
+                <div class="card-header">
+                    <h2>📜 Live System Event & Debug Logs</h2>
+                    <button class="btn btn-ghost btn-sm" onclick="clearDevLogs()">Clear Logs</button>
+                </div>
+                <div class="log-console" id="devLogConsole">
+                    <div class="log-line info">[SYSTEM INIT] PawSafe Developer Console initialized.</div>
+                    <div class="log-line success">[DB CONNECT] Connected to pawsafe_db on localhost:3306.</div>
+                    <div class="log-line info">[SPRING BOOT] REST Controllers mapped on http://localhost:8081/api.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- ANIMALS SECTION                            -->
+        <!-- ========================================== -->
+        <section class="section" id="section-animals">
+            <div class="section-actions">
+                <div class="search-wrap">
+                    <input type="text" placeholder="🔍 Search animals..." id="searchAnimals" class="search-input">
+                    <select id="filterSpecies" class="filter-select">
+                        <option value="">All Species</option>
+                        <option>Dog</option><option>Cat</option><option>Bird</option><option>Rabbit</option><option>Other</option>
+                    </select>
+                    <select id="filterStatus" class="filter-select">
+                        <option value="">All Status</option>
+                        <option>Rescued</option><option>Under Treatment</option><option>Available for Adoption</option><option>Adopted</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" id="addAnimalBtn">+ Add Animal</button>
+            </div>
+
+            <div class="animals-grid" id="animalsGrid">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- RESCUES SECTION                            -->
+        <!-- ========================================== -->
+        <section class="section" id="section-rescues">
+            <div class="section-actions">
+                <h2 style="color:var(--text)">🚑 Active Rescue Operations</h2>
+                <button class="btn btn-danger" id="newRescueBtn">🚨 New Rescue</button>
+            </div>
+
+            <!-- LIVE RESCUE DISPATCH & ROUTE ESTIMATION MAP -->
+            <div class="card mt-15 mb-25" id="rescueMapCard">
+                <div class="card-header">
+                    <h2>🗺️ Live GPS Tracking & Dispatch Radar</h2>
+                    <div class="map-header-controls">
+                        <span class="badge green" id="mapLiveBadge">🟢 Syncing Live Updates</span>
+                        <select id="rescueSelectMap" class="filter-select" onchange="selectRescueOnMap(this.value)">
+                            <option value="">-- Select Active Rescue Task --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="map-layout-grid">
+                    <div class="map-view-wrapper">
+                        <div id="rescueMap" style="height: 420px; width: 100%; border-radius: 12px; z-index: 1;"></div>
+                    </div>
+                    <div class="map-route-panel" id="mapRoutePanel">
+                        <div class="route-stat-card">
+                            <div class="route-icon">📍</div>
+                            <div class="route-info">
+                                <span class="route-title">Target Rescue Task</span>
+                                <strong id="routeTaskName">Select a rescue</strong>
+                            </div>
+                        </div>
+                        <div class="route-stat-card">
+                            <div class="route-icon">📏</div>
+                            <div class="route-info">
+                                <span class="route-title">Direct Distance</span>
+                                <strong id="routeDistance">—</strong>
+                            </div>
+                        </div>
+                        <div class="route-stat-card">
+                            <div class="route-icon">⏱️</div>
+                            <div class="route-info">
+                                <span class="route-title">Estimated Travel Time (ETA)</span>
+                                <strong id="routeEta">—</strong>
+                            </div>
+                        </div>
+                        <div class="route-stat-card">
+                            <div class="route-icon">📡</div>
+                            <div class="route-info">
+                                <span class="route-title">GPS Accuracy & Signal</span>
+                                <strong id="routeAccuracy">—</strong>
+                            </div>
+                        </div>
+                        <div class="route-actions mt-10">
+                            <button class="btn btn-primary btn-sm full-width" onclick="recenterRescueMap()">🎯 Recenter Map</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rescues-list" id="rescuesList"></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- MEDICAL SECTION                            -->
+        <!-- ========================================== -->
+        <section class="section" id="section-medical">
+            <div class="section-actions">
+                <h2 style="color:var(--text)">💊 Medical Records</h2>
+                <button class="btn btn-primary" id="addMedicalBtn">+ Add Record</button>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table" id="medicalTable">
+                    <thead>
+                        <tr><th>Animal</th><th>Species</th><th>Condition</th><th>Treatment</th><th>Vet</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="medicalBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- ADOPTIONS SECTION                          -->
+        <!-- ========================================== -->
+        <section class="section" id="section-adoptions">
+            <div class="section-actions">
+                <h2 style="color:var(--text)">❤️ Adoption Applications</h2>
+                <button class="btn btn-primary" id="addAdoptionBtn">+ New Application</button>
+            </div>
+            <div class="adoptions-grid" id="adoptionsGrid"></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VOLUNTEERS SECTION                         -->
+        <!-- ========================================== -->
+        <section class="section" id="section-volunteers">
+            <div class="section-actions">
+                <h2 style="color:var(--text)">🙋 Volunteer Team</h2>
+                <button class="btn btn-primary" id="addVolunteerBtn">+ Add Volunteer</button>
+            </div>
+            <div class="volunteers-grid" id="volunteersGrid"></div>
+        </section>
+
+    </main>
+</div>
+
+<!-- MODALS OVERLAY -->
+<div class="modal-overlay" id="modalOverlay"></div>
+
+<!-- Switch Portal / Logout Confirmation Modal -->
+<div class="modal" id="switchPortalModal">
+    <div class="modal-header">
+        <h2>🔄 Switch Portal / Logout</h2>
+        <button class="modal-close" onclick="closeModal('switchPortalModal')">✕</button>
+    </div>
+    <div style="padding: 20px 0;">
+        <p style="margin-bottom: 20px; color: var(--text-dim);">Select a target portal to switch instantly or log out to return to the main login landing page.</p>
+        <div class="role-selector-cards">
+            <div class="role-card" onclick="switchRoleAndNavigate('customer')">
+                <div class="role-icon">👤</div>
+                <div class="role-info">
+                    <h3>Customer Portal</h3>
+                    <p>Adoptions, SOS Reports & Citizen View</p>
+                </div>
+            </div>
+            <div class="role-card" onclick="switchRoleAndNavigate('ngo')">
+                <div class="role-icon">🏥</div>
+                <div class="role-info">
+                    <h3>NGO & Shelter Staff</h3>
+                    <p>Shelter operations & Rescue dispatch</p>
+                </div>
+            </div>
+            <div class="role-card" onclick="switchRoleAndNavigate('developer')">
+                <div class="role-icon">⚡</div>
+                <div class="role-info">
+                    <h3>Developer Console</h3>
+                    <p>API Diagnostics & Server Console</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('switchPortalModal')">Cancel</button>
+        <button type="button" class="btn btn-danger" onclick="logout()">🔒 Log Out Completely</button>
+    </div>
+</div>
+
+<!-- Animal Modal -->
+<div class="modal" id="animalModal">
+    <div class="modal-header">
+        <h2 id="animalModalTitle">Add Animal</h2>
+        <button class="modal-close" onclick="closeModal('animalModal')">✕</button>
+    </div>
+    <form id="animalForm">
+        <input type="hidden" id="animalId">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Name *</label>
+                <input type="text" id="animalName" required>
+            </div>
+            <div class="form-group">
+                <label>Species *</label>
+                <select id="animalSpecies" required>
+                    <option value="">Select</option>
+                    <option>Dog</option><option>Cat</option><option>Bird</option><option>Rabbit</option><option>Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Breed</label>
+                <input type="text" id="animalBreed">
+            </div>
+            <div class="form-group">
+                <label>Age</label>
+                <input type="text" id="animalAge" placeholder="e.g. 2 years">
+            </div>
+            <div class="form-group">
+                <label>Gender</label>
+                <select id="animalGender">
+                    <option value="">Select</option>
+                    <option>Male</option><option>Female</option><option>Unknown</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Status *</label>
+                <select id="animalStatus" required>
+                    <option value="">Select</option>
+                    <option>Rescued</option><option>Under Treatment</option>
+                    <option>Available for Adoption</option><option>Adopted</option>
+                </select>
+            </div>
+            <div class="form-group full">
+                <label>Location Found</label>
+                <input type="text" id="animalLocation">
+            </div>
+            <div class="form-group full">
+                <label>Description / Notes</label>
+                <textarea id="animalDesc" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Rescue Date</label>
+                <input type="date" id="animalDate">
+            </div>
+            <div class="form-group">
+                <label>Weight (kg)</label>
+                <input type="number" id="animalWeight" step="0.1">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" onclick="closeModal('animalModal')">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Animal</button>
+        </div>
+    </form>
+</div>
+
+<!-- Rescue Modal -->
+<div class="modal" id="rescueModal">
+    <div class="modal-header">
+        <h2>🚨 New Rescue Operation</h2>
+        <button class="modal-close" onclick="closeModal('rescueModal')">✕</button>
+    </div>
+    <form id="rescueForm">
+        <input type="hidden" id="rescueId">
+        <div class="form-grid">
+            <div class="form-group full">
+                <label>Rescue Location *</label>
+                <input type="text" id="rescueLocation" required placeholder="Enter address or coordinates">
+            </div>
+            <div class="form-group">
+                <label>Animal Type</label>
+                <select id="rescueAnimalType">
+                    <option value="">Unknown</option>
+                    <option>Dog</option><option>Cat</option><option>Bird</option><option>Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Urgency</label>
+                <select id="rescueUrgency">
+                    <option>High</option><option>Medium</option><option>Low</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Assigned Volunteer</label>
+                <input type="text" id="rescueVolunteer" placeholder="Volunteer name">
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="rescueStatus">
+                    <option>Dispatched</option><option>In Progress</option><option>Completed</option>
+                </select>
+            </div>
+            <div class="form-group full">
+                <label>Notes</label>
+                <textarea id="rescueNotes" rows="3"></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" onclick="closeModal('rescueModal')">Cancel</button>
+            <button type="submit" class="btn btn-danger">Launch Rescue 🚨</button>
+        </div>
+    </form>
+</div>
+
+<!-- Medical Modal -->
+<div class="modal" id="medicalModal">
+    <div class="modal-header">
+        <h2>💊 Medical Record</h2>
+        <button class="modal-close" onclick="closeModal('medicalModal')">✕</button>
+    </div>
+    <form id="medicalForm">
+        <input type="hidden" id="medId">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Animal Name *</label>
+                <input type="text" id="medAnimal" required>
+            </div>
+            <div class="form-group">
+                <label>Species</label>
+                <select id="medSpecies">
+                    <option>Dog</option><option>Cat</option><option>Bird</option><option>Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Condition *</label>
+                <input type="text" id="medCondition" required>
+            </div>
+            <div class="form-group">
+                <label>Treatment</label>
+                <input type="text" id="medTreatment">
+            </div>
+            <div class="form-group">
+                <label>Veterinarian</label>
+                <input type="text" id="medVet">
+            </div>
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="medDate">
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="medStatus">
+                    <option>Active</option><option>Recovered</option><option>Critical</option>
+                </select>
+            </div>
+            <div class="form-group full">
+                <label>Notes</label>
+                <textarea id="medNotes" rows="2"></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" onclick="closeModal('medicalModal')">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Record</button>
+        </div>
+    </form>
+</div>
+
+<!-- Adoption Modal -->
+<div class="modal" id="adoptionModal">
+    <div class="modal-header">
+        <h2>❤️ Adoption Application</h2>
+        <button class="modal-close" onclick="closeModal('adoptionModal')">✕</button>
+    </div>
+    <form id="adoptionForm">
+        <input type="hidden" id="adoptId">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Applicant Name *</label>
+                <input type="text" id="adoptApplicant" required>
+            </div>
+            <div class="form-group">
+                <label>Animal Name *</label>
+                <input type="text" id="adoptAnimal" required>
+            </div>
+            <div class="form-group">
+                <label>Contact</label>
+                <input type="text" id="adoptContact" placeholder="Phone / Email">
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="adoptStatus">
+                    <option>Pending</option><option>Approved</option><option>Rejected</option><option>Completed</option>
+                </select>
+            </div>
+            <div class="form-group full">
+                <label>Address</label>
+                <input type="text" id="adoptAddress">
+            </div>
+            <div class="form-group full">
+                <label>Notes</label>
+                <textarea id="adoptNotes" rows="2"></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" onclick="closeModal('adoptionModal')">Cancel</button>
+            <button type="submit" class="btn btn-primary">Submit Application</button>
+        </div>
+    </form>
+</div>
+
+<!-- Volunteer Modal -->
+<div class="modal" id="volunteerModal">
+    <div class="modal-header">
+        <h2>🙋 Add Volunteer</h2>
+        <button class="modal-close" onclick="closeModal('volunteerModal')">✕</button>
+    </div>
+    <form id="volunteerForm">
+        <input type="hidden" id="volId">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="volName" required>
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <select id="volRole">
+                    <option>Rescue Team</option><option>Veterinary Assistant</option>
+                    <option>Foster Caretaker</option><option>Admin</option><option>Driver</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Phone</label>
+                <input type="text" id="volPhone">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="volEmail">
+            </div>
+            <div class="form-group">
+                <label>Availability</label>
+                <select id="volAvailability">
+                    <option>Full Time</option><option>Weekends</option><option>On Call</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="volStatus">
+                    <option>Active</option><option>Inactive</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" onclick="closeModal('volunteerModal')">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add Volunteer</button>
+        </div>
+    </form>
+</div>
+
+<!-- Manual Pin Drop Fallback Modal -->
+<div class="modal" id="manualPinModal" style="max-width: 650px;">
+    <div class="modal-header">
+        <h2>📍 Fallback Pin Drop: Set Rescue Location</h2>
+        <button class="modal-close" onclick="closeModal('manualPinModal')">✕</button>
+    </div>
+    <div style="padding: 15px 0;">
+        <p style="font-size: 13px; color: var(--text-dim); margin-bottom: 12px;">
+            ⚠️ GPS permission denied or low signal. Click anywhere on the map to set a precise manual location pin for the rescue team.
+        </p>
+        <div id="fallbackPinMap" style="height: 320px; width: 100%; border-radius: 12px; border: 1px solid var(--border);"></div>
+        <div style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.05); padding: 10px 14px; border-radius: 8px;">
+            <span style="font-size: 13px; font-weight: 500;">Selected Coordinates:</span>
+            <span id="selectedPinCoords" style="font-family: monospace; font-size: 13px; color: var(--primary);">23.0225, 72.5714</span>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('manualPinModal')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="confirmManualPinDrop()">📍 Confirm Pin Location</button>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<!-- SOS Modal (upgraded with map + live location) -->
+<div class="sos-overlay" id="sosOverlay">
+    <div class="sos-modal sos-modal-wide">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div class="sos-pulse">🚨</div>
+                <div>
+                    <h2 style="margin:0;">SOS RESCUE ALERT</h2>
+                    <p style="margin:0;font-size:13px;opacity:0.75;">Emergency rescue team will be dispatched immediately!</p>
+                </div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="closeSOS()" style="margin-left:auto;">✕ Cancel</button>
+        </div>
+
+        <div class="sos-layout-grid">
+            <!-- Left: Form Inputs -->
+            <div class="sos-form-col">
+                <div class="sos-field-group">
+                    <label class="sos-label">📍 Your Location / Landmark</label>
+                    <div style="display:flex;gap:8px;">
+                        <input type="text" placeholder="e.g. MG Road, Ahmedabad" id="sosLocation" class="sos-input" style="flex:1;">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="detectSOSCurrentLocation()" id="sosDetectBtn" title="Detect Current Location">
+                            🎯 Detect
+                        </button>
+                    </div>
+                    <div id="sosCoordDisplay" style="font-size:11px;color:#00D9A5;margin-top:4px;min-height:16px;"></div>
+                </div>
+                <div class="sos-field-group">
+                    <label class="sos-label">🐾 Animal Species / Condition</label>
+                    <input type="text" placeholder="e.g. Dog, injured near highway" id="sosAnimal" class="sos-input">
+                </div>
+                <div class="sos-field-group">
+                    <label class="sos-label">📝 Emergency Details</label>
+                    <textarea placeholder="Describe what you see — injuries, count of animals, environment..." id="sosDesc" rows="3" class="sos-input"></textarea>
+                </div>
+                <div class="sos-field-group">
+                    <label class="sos-label">📞 Your Contact Number</label>
+                    <input type="tel" placeholder="+91 9876543210" id="sosContact" class="sos-input">
+                </div>
+
+                <!-- Live Location Share Toggle -->
+                <div class="sos-live-location-bar" id="sosLiveBar">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div id="sosLiveDot" style="width:10px;height:10px;border-radius:50%;background:#555;flex-shrink:0;"></div>
+                        <div>
+                            <div style="font-weight:600;font-size:13px;" id="sosLiveStatus">📡 Live Location Sharing: OFF</div>
+                            <div style="font-size:11px;color:var(--text-dim);">NGO team will track your real-time GPS after you submit</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm" id="sosShareToggleBtn" onclick="toggleSOSLiveSharing()" style="background:rgba(0,217,165,0.15);color:#00D9A5;border:1px solid rgba(0,217,165,0.3);">
+                        📡 Share Live GPS
+                    </button>
+                </div>
+
+                <button class="btn btn-danger" style="width:100%;margin-top:8px;padding:14px;font-size:15px;letter-spacing:.5px;" onclick="submitSOS()">
+                    🚨 SEND RESCUE ALERT
+                </button>
+            </div>
+
+            <!-- Right: Interactive Location Map -->
+            <div class="sos-map-col">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <span style="font-weight:600;font-size:13px;">📍 Pin Your Location on Map</span>
+                    <span style="font-size:11px;color:var(--text-dim);">Click or drag marker to adjust</span>
+                </div>
+                <div id="sosReportMap" style="height:340px;width:100%;border-radius:12px;border:1px solid rgba(255,255,255,0.1);"></div>
+                <div id="sosMapCoordBar" style="margin-top:8px;background:rgba(0,0,0,0.3);border-radius:8px;padding:8px 12px;font-family:monospace;font-size:12px;color:var(--primary);">📍 Coordinates will appear here</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

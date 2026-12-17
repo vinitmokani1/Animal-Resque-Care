@@ -1,0 +1,16 @@
+com\pawsafe\controller\RescueController.class
+com\pawsafe\repository\RescueRepository.class
+com\pawsafe\entity\Animal.class
+com\pawsafe\entity\MedicalRecord.class
+com\pawsafe\entity\Volunteer.class
+com\pawsafe\entity\Rescue.class
+com\pawsafe\repository\VolunteerRepository.class
+com\pawsafe\controller\MedicalController.class
+com\pawsafe\controller\VolunteerController.class
+com\pawsafe\PawSafeApplication.class
+com\pawsafe\entity\Adoption.class
+com\pawsafe\controller\AnimalController.class
+com\pawsafe\repository\AnimalRepository.class
+com\pawsafe\repository\MedicalRecordRepository.class
+com\pawsafe\controller\AdoptionController.class
+com\pawsafe\repository\AdoptionRepository.class
